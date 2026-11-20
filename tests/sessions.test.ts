@@ -18,8 +18,8 @@ const readJsonlFile = vi.fn();
 // 注入 mock 模块
 _injectModules({
 	core: { getSessionFiles, readJsonlFile },
-	analyze: null,
-	takeover: null,
+	analyze: undefined,
+	takeover: undefined,
 });
 
 // ── Mock 数据 ────────────────────────────────────────────

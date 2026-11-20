@@ -16,8 +16,8 @@ const readJsonlFile = vi.fn();
 
 _injectModules({
 	core: { getSessionFiles, readJsonlFile },
-	analyze: null,
-	takeover: null,
+	analyze: undefined,
+	takeover: undefined,
 });
 
 describe("collectSessionActivities — 错误路径与优化", () => {

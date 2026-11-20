@@ -1,10 +1,17 @@
 {
-  "extends": "../tsconfig.base.json",
-  "compilerOptions": {
-    "module": "Node16",
-    "moduleResolution": "Node16",
-    "outDir": "dist",
-    "rootDir": "."
-  },
-  "include": ["**/*.ts"]
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"paths": {
+			"@earendil-works/pi-coding-agent": ["../_sdk-link/dist/index.d.ts"],
+			"@earendil-works/pi-agent-core": ["../_sdk-link/node_modules/@earendil-works/pi-agent-core/dist/index.d.ts"],
+			"@earendil-works/pi-ai": ["../_sdk-link/node_modules/@earendil-works/pi-ai/dist/index.d.ts"],
+			"@earendil-works/pi-ai/compat": ["../_sdk-link/node_modules/@earendil-works/pi-ai/dist/compat.d.ts"],
+			"@earendil-works/pi-tui": ["../_sdk-link/node_modules/@earendil-works/pi-tui/dist/index.d.ts"],
+			"typebox": ["../_sdk-link/node_modules/typebox/build/index.d.mts"],
+			"typebox/*": ["../_sdk-link/node_modules/typebox/build/*/index.d.mts"],
+			"pi-session-analyzer": ["../pi-session-analyzer/index.ts"],
+			"pi-session-analyzer/*": ["../pi-session-analyzer/*.ts"]
+		}
+	},
+	"include": ["**/*.ts"]
 }

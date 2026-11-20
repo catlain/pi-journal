@@ -9,10 +9,10 @@ import { describe, it, expect } from "vitest";
 import { renderReport } from "../lib/render";
 
 const mockGit = [
-	{ repo: "pi-agent", branch: "main", commits: 5, filesChanged: 12, additions: 200, deletions: 50 },
+	{ repo: "pi-agent", commits: 5, filesChanged: 12, additions: 200, deletions: 50 },
 ];
 const mockMemory = [
-	{ path: ".pi/memory/架构决策.md", action: "updated", timestamp: "2026-05-12T10:00:00Z" },
+	{ path: ".pi/memory/架构决策.md", action: "modified" as const, timestamp: "2026-05-12T10:00:00Z", description: "更新架构决策记录" },
 ];
 const mockSessions = [
 	{ sessionId: "abc123", title: "实现 auth", toolCount: 15, readCount: 8, writeCount: 7,

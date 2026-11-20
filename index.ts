@@ -1,4 +1,4 @@
-import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
+import type { ExtensionFactory, AgentToolResult, AgentToolUpdateCallback, ExtensionToolContext } from '@earendil-works/pi-coding-agent';
 import { parseTimeRange } from './lib/time';
 import { collectGitActivity, collectCommitMessages } from './lib/git';
 import type { GitActivityResult } from './lib/git';
@@ -43,7 +43,7 @@ function discoverGitRepos(): string[] {
 /**
  * 安全执行采集管道，异常时返回 fallback 值
  */
-async function safeCollect<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+async function safeCollect<T>(fn: () => T | Promise<T>, fallback: T): Promise<T> {
 	try {
 		return await fn();
 	} catch {
@@ -77,7 +77,7 @@ async function generateReport(timeRange: string): Promise<string | null> {
 	const repos = discoverGitRepos();
 
 	const [gitActivity, memoryChanges, sessionActivities] = await Promise.all([
-		safeCollect(() => collectGitActivity({ repoPaths: repos, since, until }), []),
+		safeCollect<GitActivityResult[]>(() => collectGitActivity({ repoPaths: repos, since, until }), []),
 		safeCollect(() => collectMemoryChanges({ since, until }), []),
 		safeCollect(() => collectSessionActivities({ since, until }), []),
 	]);
@@ -85,7 +85,7 @@ async function generateReport(timeRange: string): Promise<string | null> {
 	// 采集 commit messages（需要 gitActivity 结果）
 	const gitCommitMessages = await safeCollect(
 		() => collectCommitMessages(repos, since, until),
-		[],
+		[] as string[][],
 	);
 
 	const summary = {
@@ -136,16 +136,22 @@ const factory: ExtensionFactory = (pi) => {
 			},
 			required: [],
 		},
-		async execute(_toolCallId: string, params: Record<string, unknown>): Promise<Record<string, unknown>> {
+		async execute(
+			_toolCallId: string,
+			params: Record<string, unknown>,
+			_signal: AbortSignal | undefined,
+			_onUpdate: AgentToolUpdateCallback<Record<string, unknown>> | undefined,
+			_ctx: ExtensionToolContext,
+		): Promise<AgentToolResult<Record<string, unknown>>> {
 			const timeRange = (params.timeRange as string) || 'today';
 			try {
 				const report = await generateReport(timeRange);
 				if (!report) {
-					return { content: [{ type: 'text', text: `无效的时间范围: "${timeRange}"\n\n支持格式: today, yesterday, this_week, 1d, 3d, 1w, YYYY-MM-DD` }] };
+					return { content: [{ type: 'text', text: `无效的时间范围: "${timeRange}"\n\n支持格式: today, yesterday, this_week, 1d, 3d, 1w, YYYY-MM-DD` }], details: {} };
 				}
-				return { content: [{ type: 'text', text: report }] };
+				return { content: [{ type: 'text', text: report }], details: {} };
 			} catch (err: unknown) {
-				return { content: [{ type: 'text', text: `生成报告失败: ${err instanceof Error ? err.message : String(err)}` }] };
+				return { content: [{ type: 'text', text: `生成报告失败: ${err instanceof Error ? err.message : String(err)}` }], details: {} };
 			}
 		},
 	});

@@ -9,6 +9,7 @@
 // 方案 C：不强制安装，有就用，没有就降级为纯统计
 // 延迟加载：不在模块顶层 require，而是第一次调用时加载
 // 这样 vitest 的 vi.mock 可以在 import 被测模块前注册 mock
+import type { Entry } from "pi-session-analyzer/core";
 
 let _saCore: typeof import("pi-session-analyzer/core") | null | undefined = undefined;
 let _saAnalyze: typeof import("pi-session-analyzer/analyze") | null | undefined = undefined;
@@ -107,7 +108,7 @@ function formatDuration(ms: number): string {
 /**
  * 提取单个会话的语义数据（需要 pi-session-analyzer）
  */
-function extractSemanticData(entries: unknown[]): SessionSemanticData | undefined {
+function extractSemanticData(entries: Entry[]): SessionSemanticData | undefined {
 	const analyze = getSaAnalyze();
 	const takeover = getSaTakeover();
 	if (!analyze || !takeover) return undefined;
@@ -178,7 +179,7 @@ export async function collectSessionActivities(opts: {
 			}
 
 			// 按 sessionId 聚合（取第一个有 sessionId 的条目）
-			const sid = entries.find((e: Record<string, unknown>) => e.sessionId)?.sessionId ?? sessionId;
+			const sid = (entries.find((e) => e.sessionId)?.sessionId as string | undefined) ?? sessionId;
 			const toolUse = entries.filter((e: Record<string, unknown>) => e.type === "tool_use");
 			const readCount = toolUse.filter((e: Record<string, unknown>) => (e.content as Record<string, unknown>)?.tool === "read").length;
 			const writeCount = toolUse.filter((e: Record<string, unknown>) => {
