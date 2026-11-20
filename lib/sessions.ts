@@ -180,16 +180,16 @@ export async function collectSessionActivities(opts: {
 
 			// 按 sessionId 聚合（取第一个有 sessionId 的条目）
 			const sid = (entries.find((e) => e.sessionId)?.sessionId as string | undefined) ?? sessionId;
-			const toolUse = entries.filter((e: Record<string, unknown>) => e.type === "tool_use");
-			const readCount = toolUse.filter((e: Record<string, unknown>) => (e.content as Record<string, unknown>)?.tool === "read").length;
-			const writeCount = toolUse.filter((e: Record<string, unknown>) => {
+			const toolUse = entries.filter((e) => e.type === "tool_use");
+			const readCount = toolUse.filter((e) => (e.content as Record<string, unknown>)?.tool === "read").length;
+			const writeCount = toolUse.filter((e) => {
 				const tool = (e.content as Record<string, unknown>)?.tool;
 				return tool === "write" || tool === "edit";
 			}).length;
-			const totalTokens = entries.reduce((sum: number, e: Record<string, unknown>) => sum + ((e.tokens as number) ?? 0), 0);
+			const totalTokens = entries.reduce((sum, e) => sum + ((e.tokens as number) ?? 0), 0);
 			const timestamps = entries
-				.map((e: Record<string, unknown>) => new Date(e.timestamp as string).getTime())
-				.filter((t: number) => !isNaN(t))
+				.map((e) => new Date(e.timestamp as string).getTime())
+				.filter((t) => !isNaN(t))
 				.sort();
 			const durationMs = timestamps.length > 1
 				? timestamps[timestamps.length - 1] - timestamps[0]
