@@ -30,7 +30,8 @@
 	},
 	"scripts": {
 		"test": "npx vitest run",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"prepublishOnly": "npm run typecheck"
 	},
 	"files": [
 		"index.ts",
